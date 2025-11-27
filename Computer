@@ -1,0 +1,40 @@
+class ConversionResult {
+  final String result;
+  final List<String> steps;
+  ConversionResult(this.result, this.steps);
+}
+
+class Converters {
+  static ConversionResult convert(String input, int fromBase, int toBase) {
+    String s = input.trim().toUpperCase();
+    if (s.startsWith('0X')) s = s.substring(2);
+    if (s.startsWith('0B')) s = s.substring(2);
+    int value = int.parse(s, radix: fromBase);
+    List<String> steps = [];
+    steps.add('Parsed "$input" as decimal value: $value (from base $fromBase).');
+    String out;
+    if (toBase == 10) {
+      out = value.toString();
+      steps.add('Target base is decimal: $out.');
+    } else {
+      out = value.toRadixString(toBase).toUpperCase();
+      steps.add('Converted decimal $value to base $toBase => $out.');
+      if (toBase == 2) {
+        steps.add('Binary grouping (8-bit groups): ' + _groupBits(out, 8));
+      } else if (toBase == 16) {
+        steps.add('Hex output: $out');
+      }
+    }
+    return ConversionResult(out, steps);
+  }
+
+  static String _groupBits(String bits, int group) {
+    final pad = (group - (bits.length % group)) % group;
+    final padded = '0' * pad + bits;
+    final parts = <String>[];
+    for (var i = 0; i < padded.length; i += group) {
+      parts.add(padded.substring(i, i + group));
+    }
+    return parts.join(' ');
+  }
+}
